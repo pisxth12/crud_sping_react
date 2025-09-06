@@ -1,6 +1,4 @@
-
-package com.example.demo.entity;
-
+package com.example.demo.apiResponse;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -11,10 +9,8 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-
-public class Student {
-    private long id;
-    private String firstName;
-    private String lastName;
-    private int age;
+public class ApiResponse <T>{
+    private boolean success;
+    private String message;
+    private T data;
 }

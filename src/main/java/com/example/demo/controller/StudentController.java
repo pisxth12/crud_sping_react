@@ -1,58 +1,55 @@
 package com.example.demo.controller;
 
 
-import com.example.demo.entity.ApiResponse;
-import com.example.demo.entity.Student;
-import org.springframework.http.HttpStatus;
+import com.example.demo.apiResponse.ApiResponse;
+import com.example.demo.modal.Student;
+import com.example.demo.service.StudentService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
+@RequestMapping(path = "/api")
 public class StudentController {
-    List<Student> studentList = new ArrayList<>();
+    private final StudentService studentService;
+
+    @Autowired
+    public StudentController(StudentService studentService){
+        this.studentService = studentService;
+    }
 
     @GetMapping("/student")
-    public ResponseEntity<ApiResponse<List<Student>>> getMessage() {
-        return ResponseEntity.ok(
-            new ApiResponse<>(
-                    true,
-                    "Student create successfully",
-                    studentList
-                 )
-
-        );
+    public ResponseEntity<ApiResponse<List<Student>>> getAllStudent(){
+        return studentService.getAllStudent();
     }
 
-
-
-
-    @PostMapping("/submit")
-    public ResponseEntity<ApiResponse<Student>> createStudet(@RequestBody Student student) {
-        if (student.getAge() <= 4 || student.getAge() >= 18) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
-                    new ApiResponse<>(
-                            false,
-                            "Invalid age",
-                            student
-                    )
-            );
-        }
-        studentList.add(student);
-        return ResponseEntity.ok(
-                new ApiResponse<>(
-                        true,
-                        "Student create success",
-                        student
-                )
-        );
+    @PostMapping("/student")
+    public ResponseEntity<ApiResponse<Student>> createStudent(@RequestBody Student student){
+        System.out.println(student);
+        return studentService.createStudent(student);
     }
+
+//    @PutMapping("/student")
+//    public ResponseEntity<ApiResponse<Student>> updateStudet(@RequestBody Student student){
+//        return studentService.updateStudent(student);
+//
+//    }
+@PutMapping("/student/{id}")
+public ResponseEntity<ApiResponse<Student>> updateStudent(
+        @PathVariable Long id,
+        @RequestBody Student student
+) {
+    student.setId(id); // ensure student has correct ID
+    return studentService.updateStudent(student);
 }
 
 
+    @DeleteMapping("/student/{id}")
+    public ResponseEntity<ApiResponse<String>> deleteStudent(@PathVariable Long id){
+        return studentService.deleteStudent(id);
+    }
 
+}
